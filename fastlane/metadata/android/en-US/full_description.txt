@@ -1,0 +1,12 @@
+SalesMate is a 24/7 AI Sales Agent & Business Manager built for Facebook Pages and Messenger in Bangladesh.
+
+Key Features:
+- 24/7 Cloud Auto-Reply powered by Gemini AI (works even when your phone is off)
+- Automatic Product Catalog, Pricing & Order Collection
+- Smart bKash & Nagad Payment TrxID Verification
+- Direct Steadfast Courier Booking & Tracking
+- Customers CRM, Follow-ups, Business Policies & Live AI Reply Tester
+- Built-in F-Droid & GitHub Release Updater
+
+Cloud Edition (com.salesmate.salesmate_app.cloud) uses only INTERNET & ACCESS_NETWORK_STATE permissions for clean 1-tap installation.
+Pro Edition (com.salesmate.salesmate_app) adds on-device notification auto-reply for WhatsApp, Messenger & Instagram.
