@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v3.1.1)'
+        description: 'Release tag (e.g. v3.4.1)'
         required: true
-        default: 'v3.1.1'
+        default: 'v3.4.1'
 
 permissions:
   contents: write
@@ -31,34 +31,27 @@ jobs:
           fi
 
           ASSETS=()
-          NOTES="## SalesMate ${TAG} — Native Flutter Material 3 Android APKs
+          NOTES="## SalesMate ${TAG} — Lightweight R8-Shrunk Android APKs (~16–18 MB)
 
-          Choose the edition that fits your device:
+          Download directly from our Play-Store-style page: **https://salesmate-bd.cloud.run/download**
 
-          1. **\`SalesMate-CloudOnly.apk\` (Recommended — 0% Google Play Protect Block!):**
-             - Declares ONLY \`INTERNET\` & \`ACCESS_NETWORK_STATE\` — installs cleanly in 1 tap on any Android phone in Bangladesh without turning off Play Protect!
-             - Runs 24/7 Cloud Facebook Page & Messenger Webhook (\`https://salesmate-bd.cloud.run\`), Orders Manager, Catalog, bKash/Nagad TrxID Matcher, Steadfast Courier, and in-app AI Test.
-          2. **\`SalesMate.apk\` (Full Phone Auto-Reply Edition):**
-             - Includes native \`NotificationListenerService\` for instant WhatsApp / WhatsApp Business / Messenger / Instagram auto-replies directly on-device (requires temporarily pausing Play Protect scan during sideload install).
+          ### Available Builds
+          - **\`SalesMate-arm64-v8a.apk\` (Pro — Most Android Phones):** On-device WhatsApp / Messenger / Instagram auto-reply, bKash/Nagad SMS matching, Thermal Invoice Print & Steadfast Courier.
+          - **\`SalesMate-CloudOnly-arm64-v8a.apk\` (Cloud-Only — 0% Play Protect Warning):** Declares ONLY \`INTERNET\` & \`ACCESS_NETWORK_STATE\`, runs 24/7 Cloud Facebook & Messenger Webhook.
+          - **\`armeabi-v7a\` builds:** Ultra-light builds for older 32-bit Android 5.0–10 phones.
 
           ### Checksums (SHA-256)
           "
 
-          if [ -f releases/SalesMate-CloudOnly.apk ]; then
-            ASSETS+=("releases/SalesMate-CloudOnly.apk")
-            SHA_CLOUD=$(sha256sum releases/SalesMate-CloudOnly.apk | awk '{print $1}')
-            SIZE_CLOUD=$(du -h releases/SalesMate-CloudOnly.apk | awk '{print $1}')
+          shopt -s nullglob
+          for f in releases/*.apk; do
+            ASSETS+=("$f")
+            NAME=$(basename "$f")
+            SHA=$(sha256sum "$f" | awk '{print $1}')
+            SIZE=$(du -h "$f" | awk '{print $1}')
             NOTES="${NOTES}
-          - \`SalesMate-CloudOnly.apk\` (${SIZE_CLOUD}): \`${SHA_CLOUD}\`"
-          fi
-
-          if [ -f releases/SalesMate.apk ]; then
-            ASSETS+=("releases/SalesMate.apk")
-            SHA_FULL=$(sha256sum releases/SalesMate.apk | awk '{print $1}')
-            SIZE_FULL=$(du -h releases/SalesMate.apk | awk '{print $1}')
-            NOTES="${NOTES}
-          - \`SalesMate.apk\` (${SIZE_FULL}): \`${SHA_FULL}\`"
-          fi
+          - \`${NAME}\` (${SIZE}): \`${SHA}\`"
+          done
 
           if [ ${#ASSETS[@]} -eq 0 ]; then
             echo "No APK assets found in releases/!"
@@ -67,9 +60,9 @@ jobs:
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
-            gh release edit "$TAG" --title "SalesMate ${TAG} — Native Android APKs (CloudOnly + Full)" --notes "$NOTES"
+            gh release edit "$TAG" --title "SalesMate ${TAG} — Lightweight Android APKs" --notes "$NOTES"
           else
             gh release create "$TAG" "${ASSETS[@]}" \
-              --title "SalesMate ${TAG} — Native Android APKs (CloudOnly + Full)" \
+              --title "SalesMate ${TAG} — Lightweight Android APKs" \
               --notes "$NOTES"
           fi
